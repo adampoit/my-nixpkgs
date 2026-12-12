@@ -1,19 +1,19 @@
 {
   platformPackages = {
     aarch64-darwin = {
-      hash = "sha256-Wc+tyas+D3q8d2XNNZUxYHO3ifqLrRBuEqeyIw62DfM=";
+      hash = "sha256-xz0TrjlfMWOmd40I+x5QumeQ47aAu7x9y3IPFFb51yU=";
       packageId = "aspire.cli.osx-arm64";
     };
     aarch64-linux = {
-      hash = "sha256-nBGAOgn2UpNJU6yk7fx25LXqjBgbZZOLoDaMqDuP5Rc=";
+      hash = "sha256-fyJubbgkmzaaqOVcSKcUjtd1eQ7A66ddb0rxNn5G9uc=";
       packageId = "aspire.cli.linux-arm64";
     };
     x86_64-darwin = {
-      hash = "sha256-LVfTculMJqDl+Bzsdxfg14wXHQ3vioO9SKgBhdqaz6Y=";
+      hash = "sha256-/j7xPNlFVav7Lc/FRwEt3tWVEQYdludMHjoB/OaDTAY=";
       packageId = "aspire.cli.osx-x64";
     };
     x86_64-linux = {
-      hash = "sha256-e5D9i5LGFMssG1+Dod2OVQjxw6abUL1J2qbhT3bzl8M=";
+      hash = "sha256-OQ67B6PCuCIcoLyy2P/GxflCT/dHmQFYCgzOfHhFTxo=";
       packageId = "aspire.cli.linux-x64";
     };
   };
@@ -21,5 +21,5 @@
     packageId = "Aspire.Cli";
     strategy = "nuget-release";
   };
-  version = "13.6.4";
+  version = "17.0.1";
 }
