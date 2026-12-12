@@ -1,13 +1,13 @@
 {
-  npmDepsHash = "sha256-GQjH0Zwf9cYuuM6m4mM2Xwz6qWuJTsXsj0nCSm71BlY=";
+  npmDepsHash = "sha256-w8pdZyJ3LOghb/ddl1vQs1T3UwaOi4qXKCROsRON2sY=";
   source = {
-    hash = "sha256-MqeB9U8676YOlB6JbX5Dcp2PeWftQcmbTUPp9dS5t+U=";
+    hash = "sha256-QU3fsjBJeyiLiOxK/AukHuSJ+rc6Bd8ww7T2bN+8rLc=";
     owner = "microsoft";
     repo = "playwright-cli";
-    rev = "v0.1.23";
+    rev = "v0.1.26";
   };
   update = {
     strategy = "github-release";
   };
-  version = "0.1.23";
+  version = "0.1.26";
 }
