@@ -1,13 +1,13 @@
 {
   source = {
-    hash = "sha256-BnLyXfpqE5VvBv6YpaqzCbFBv0SNE7UAep5+Timukfo=";
+    hash = "sha256-C32UwQhGQl/tQpnnqD60VkrJWcncCvMa/CjlLJzBgG4=";
     owner = "gfazioli";
     repo = "octoscope";
-    rev = "v0.40.0";
+    rev = "v0.42.1";
   };
   update = {
     strategy = "github-release";
   };
-  vendorHash = "sha256-BZ/jAnH6LhaiiJ5MOF4cfmpJ1cTxDi5GvmjgmkVfjU0=";
-  version = "0.40.0";
+  vendorHash = "sha256-1KVOGl93pqpZnsPEhDHEqJySdO3bWeY0luE6Ttty1Nw=";
+  version = "0.42.1";
 }

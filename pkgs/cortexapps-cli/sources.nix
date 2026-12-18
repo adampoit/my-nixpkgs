@@ -1,9 +1,9 @@
 {
   source = {
-    hash = "sha256-7Ft4aijK019GO/A19XyVy6erCpuVv95DpE/ojyI7Mvg=";
+    hash = "sha256-KZ4zRsVPKBWU0jnhThl/fTtEnZiCavGFJJLtqaLYPN4=";
   };
   update = {
     strategy = "pypi-release";
   };
-  version = "1.52.0";
+  version = "1.54.0";
 }
