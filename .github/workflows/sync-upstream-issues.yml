@@ -1,0 +1,40 @@
+name: sync-upstream-issues
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - id: not-adam
+        uses: adampoit/not-adam@v1
+        with:
+          private-key: ${{ secrets.NOT_ADAM_APP_PRIVATE_KEY }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Nix
+        uses: nixbuild/nix-quick-install-action@v35
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Sync upstream package issues
+        env:
+          GH_TOKEN: ${{ steps.not-adam.outputs.token }}
+          GITHUB_ASSIGNEE: adampoit
+        run: dotnet run --file scripts/sync-upstream-issues.cs

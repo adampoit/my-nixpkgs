@@ -1,20 +1,106 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":enableVulnerabilityAlerts"],
+  "extends": ["config:recommended", ":enableVulnerabilityAlerts", ":maintainLockFilesWeekly"],
   "minimumReleaseAge": "5 days",
   "internalChecksFilter": "strict",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "labels": ["automation"],
   "schedule": ["* 0-6 * * 2"],
-  "enabledManagers": ["github-actions", "nix"],
+  "enabledManagers": ["github-actions", "nix", "custom.regex"],
   "packageRules": [
     {
       "description": "Group all non-major updates",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "all non-major dependencies"
+    },
+    {
+      "description": "Renovate merges by itself: GitHub auto-merge would ignore a failed hash refresh",
+      "matchPackageNames": ["*"],
+      "platformAutomerge": false
+    },
+    {
+      "description": "Update each package in its own pull request and refresh its hashes",
+      "matchManagers": ["custom.regex"],
+      "groupName": null,
+      "schedule": ["at any time"],
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": ["./scripts/refresh-hashes.sh {{{depName}}}"],
+        "fileFilters": ["pkgs/*/sources.nix"],
+        "executionMode": "update"
+      }
+    },
+    {
+      "description": "Refresh flake.lock daily, without a delay because lock updates have no release date",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "schedule": ["* 0-6 * * *"],
+      "automerge": true,
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Stay on the .NET 8 diagnostics tools",
+      "matchDepNames": ["dotnet-counters", "dotnet-trace"],
+      "allowedVersions": "/^8\\.0\\./"
+    },
+    {
+      "description": "Update branch-tracked packages without a delay, because branches have no release dates",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["git-refs"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Skip v0.180.0, an old release that sorts above the current 0.1.x",
+      "matchDepNames": ["playwright-cli"],
+      "allowedVersions": "!/^0\\.180\\.0$/"
     }
   ],
   "nix": {
     "enabled": true
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
+      "description": "GitHub releases",
+      "matchStrings": [
+        "owner = \"(?<owner>[^\"]+)\";\\s+repo = \"(?<repo>[^\"]+)\";\\s+rev = \"[^\"]+\";[\\s\\S]*?strategy = \"github-release\";[\\s\\S]*?version = \"(?<currentValue>[^\"]+)\";"
+      ],
+      "datasourceTemplate": "github-releases",
+      "packageNameTemplate": "{{{owner}}}/{{{repo}}}",
+      "extractVersionTemplate": "^v?(?<version>.+)$",
+      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
+      "description": "GitHub branches",
+      "matchStrings": [
+        "owner = \"(?<owner>[^\"]+)\";\\s+repo = \"(?<repo>[^\"]+)\";\\s+rev = \"(?<currentDigest>[a-f0-9]{40})\";[\\s\\S]*?branch = \"(?<currentValue>[^\"]+)\";\\s+strategy = \"github-branch\";"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{owner}}}/{{{repo}}}",
+      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
+      "description": "NuGet",
+      "matchStrings": [
+        "packageId = \"(?<packageName>[^\"]+)\";\\s+strategy = \"nuget-release\";\\s+};\\s+version = \"(?<currentValue>[^\"]+)\";"
+      ],
+      "datasourceTemplate": "nuget",
+      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
+      "description": "PyPI",
+      "matchStrings": ["strategy = \"pypi-release\";\\s+};\\s+version = \"(?<currentValue>[^\"]+)\";"],
+      "datasourceTemplate": "pypi",
+      "packageNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}",
+      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
+    }
+  ]
 }
