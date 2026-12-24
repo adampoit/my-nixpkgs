@@ -30,7 +30,7 @@ jobs:
           token: ${{ steps.not-adam.outputs.token }}
 
       - name: Setup Nix
-        uses: nixbuild/nix-quick-install-action@v35
+        uses: nixbuild/nix-quick-install-action@v36
 
       - name: Refresh flake inputs
         run: nix flake update
