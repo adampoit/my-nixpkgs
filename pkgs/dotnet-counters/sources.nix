@@ -3,9 +3,6 @@
   update = {
     packageId = "dotnet-counters";
     strategy = "nuget-release";
-    version = {
-      prefix = "8.0.";
-    };
   };
   version = "8.0.547301";
 }
