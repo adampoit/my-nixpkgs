@@ -16,28 +16,21 @@
       "groupName": "all non-major dependencies"
     },
     {
-      "description": "Renovate merges by itself: GitHub auto-merge would ignore a failed hash refresh",
-      "matchPackageNames": ["*"],
-      "platformAutomerge": false
-    },
-    {
-      "description": "Update each package in its own pull request and refresh its hashes",
-      "matchManagers": ["custom.regex"],
-      "groupName": null,
-      "schedule": ["at any time"],
-      "automerge": true,
-      "postUpgradeTasks": {
-        "commands": ["./scripts/refresh-hashes.sh {{{depName}}}"],
-        "fileFilters": ["pkgs/*/sources.nix"],
-        "executionMode": "update"
-      }
-    },
-    {
       "description": "Refresh flake.lock daily, without a delay because lock updates have no release date",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "schedule": ["* 0-6 * * *"],
       "automerge": true,
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Renovate merges by itself: GitHub auto-merge would ignore a failed hash refresh",
+      "matchPackageNames": ["*"],
+      "platformAutomerge": false
+    },
+    {
+      "description": "Skip v0.180.0, an old release that sorts above the current 0.1.x",
+      "matchDepNames": ["playwright-cli"],
+      "allowedVersions": "!/^0\\.180\\.0$/"
     },
     {
       "description": "Stay on the .NET 8 diagnostics tools",
@@ -51,15 +44,33 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Skip v0.180.0, an old release that sorts above the current 0.1.x",
-      "matchDepNames": ["playwright-cli"],
-      "allowedVersions": "!/^0\\.180\\.0$/"
+      "description": "Update each package in its own pull request and refresh its hashes",
+      "matchManagers": ["custom.regex"],
+      "groupName": null,
+      "schedule": ["at any time"],
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": ["./scripts/refresh-hashes.sh {{{depName}}}"],
+        "fileFilters": ["pkgs/*/sources.nix"],
+        "executionMode": "update"
+      }
     }
   ],
   "nix": {
     "enabled": true
   },
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
+      "description": "GitHub branches",
+      "matchStrings": [
+        "owner = \"(?<owner>[^\"]+)\";\\s+repo = \"(?<repo>[^\"]+)\";\\s+rev = \"(?<currentDigest>[a-f0-9]{40})\";[\\s\\S]*?branch = \"(?<currentValue>[^\"]+)\";\\s+strategy = \"github-branch\";"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{owner}}}/{{{repo}}}",
+      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
@@ -70,17 +81,6 @@
       "datasourceTemplate": "github-releases",
       "packageNameTemplate": "{{{owner}}}/{{{repo}}}",
       "extractVersionTemplate": "^v?(?<version>.+)$",
-      "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^pkgs/[^/]+/sources\\.nix$/"],
-      "description": "GitHub branches",
-      "matchStrings": [
-        "owner = \"(?<owner>[^\"]+)\";\\s+repo = \"(?<repo>[^\"]+)\";\\s+rev = \"(?<currentDigest>[a-f0-9]{40})\";[\\s\\S]*?branch = \"(?<currentValue>[^\"]+)\";\\s+strategy = \"github-branch\";"
-      ],
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/{{{owner}}}/{{{repo}}}",
       "depNameTemplate": "{{{replace 'pkgs/' '' packageFileDir}}}"
     },
     {
